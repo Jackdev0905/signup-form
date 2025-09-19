@@ -1,5 +1,6 @@
 "use client";
 
+import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { FaRegEye } from "react-icons/fa";
 import { FaRegEyeSlash } from "react-icons/fa";
@@ -41,6 +42,11 @@ export default function LoginPage() {
     }
   };
 
+   const handleSNSLogin = async (provider: "google" | "facebook" | "kakao") => {
+    await signIn(provider, { callbackUrl: "/" }); 
+    // signIn tugagach avtomatik "/" ga redirect bo‘ladi
+  };
+
   return (
     <div className="flex justify-center items-center h-screen bg-gray-100 relative">
       <a href="/">
@@ -48,6 +54,8 @@ export default function LoginPage() {
       </a>
       <div className="w-full max-w-md p-6 bg-white shadow-lg rounded-2xl">
         <h1 className="text-xl font-bold mb-4 text-center">로그인</h1>
+
+        {/* ID/Password form */}
         <div className="mb-2.5">
           <label htmlFor="id" className="text-sm">
             아이디
@@ -82,8 +90,7 @@ export default function LoginPage() {
             </div>
           </div>
         </div>
-
-        <button
+         <button
           onClick={handleLogin}
           disabled={username === "" || password === ""}
           className={`${
@@ -94,13 +101,39 @@ export default function LoginPage() {
         >
           로그인
         </button>
-        <p className="text-center mt-1.5">
+         <p className="text-center mt-1.5">
           계정이 없으신가요?
           <a className="text-blue-500 hover:underline" href="/signup">
            {" "} 등록하다
           </a>
         </p>
+
+        {/* Divider */}
+        <div className="flex items-center my-6">
+          <div className="flex-grow h-px bg-gray-300"></div>
+          <span className="px-3 text-gray-500 text-sm">OR</span>
+          <div className="flex-grow h-px bg-gray-300"></div>
+        </div>
+
+        {/* SNS Login */}
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={() => handleSNSLogin("google")}
+            className="bg-red-500 text-white py-2 rounded hover:bg-red-600"
+          >
+            Continue with Google
+          </button>
+          <button
+            onClick={() => handleSNSLogin("kakao")}
+            className="bg-yellow-400 text-black py-2 rounded hover:bg-yellow-500"
+          >
+            Continue with Kakao
+          </button>
+        </div>
+
+        
       </div>
     </div>
+    
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Step1 from "../../libs/components/Step1";
 import Step2 from "../../libs/components/Step2";
 import Step3 from "../../libs/components/Step3";
@@ -10,6 +10,14 @@ import { Person } from "../../libs/types/common";
 
 export default function SignupPage() {
   const [step, setStep] = useState(1);
+
+  useEffect(() => {
+    const savedStep = localStorage.getItem("signupStep");
+    if (savedStep) {
+      setStep(Number(savedStep));
+    }
+  }, []);
+
   const [formData, setFormData] = useState<Person>({
     username: "",
     password: "",
@@ -21,15 +29,22 @@ export default function SignupPage() {
     sns: "",
   });
 
-  const nextStep = () => setStep((prev) => prev + 1);
-  const prevStep = () => setStep((prev) => prev - 1);
+  const nextStep = () => {
+    if (step == 2) localStorage.setItem("user", JSON.stringify(formData));
+    setStep((prev) => prev + 1);
+    localStorage.setItem("signupStep", String(step + 1));
+  };
+  const prevStep = () => {
+    setStep((prev) => prev - 1);
+    localStorage.setItem("signupStep", String(step - 1));
+  };
 
   const handleChange = (field: string, value: string) => {
     setFormData({ ...formData, [field]: value });
   };
 
   const handleSubmit = () => {
-    localStorage.setItem("user", JSON.stringify(formData));
+    localStorage.removeItem("signupStep");
     sweetLoginConfirmAlert("회원가입 완료! 이제 로그인 해주세요.", "로그인");
   };
 
@@ -53,14 +68,7 @@ export default function SignupPage() {
             onBack={prevStep}
           />
         )}
-        {step === 3 && (
-          <Step3
-            data={formData}
-            onChange={handleChange}
-            onBack={prevStep}
-            onSubmit={handleSubmit}
-          />
-        )}
+        {step === 3 && <Step3 onBack={prevStep} onSubmit={handleSubmit} />}
       </div>
     </div>
   );
